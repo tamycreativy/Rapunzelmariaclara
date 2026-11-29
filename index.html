@@ -23,28 +23,29 @@ html,body{height:100%;overflow:hidden;background:#c77b5e}
 .hot{position:absolute;display:none;z-index:2;border-radius:24%;-webkit-tap-highlight-color:transparent}
 .fim .hot{display:block}
 .hot:active,.hot:focus-visible{background:rgba(255,235,180,.28);box-shadow:0 0 5cqw rgba(255,225,150,.8);outline:none}
-#aviso{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:74%;text-align:center;font:4.6cqw/1.5 "Convite",serif;color:#6a2238;background:#f8e3c4;border:2px solid #d9a94e;box-shadow:inset 0 0 0 1.2cqw #f8e3c4,inset 0 0 0 1.6cqw #d9a94e,0 2cqw 8cqw rgba(0,0,0,.45);padding:6cqw 5cqw;border-radius:6cqw;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s;z-index:4}
-#aviso.on{opacity:1;visibility:visible}
 .tela{position:absolute;inset:0;z-index:5;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .tela.on{opacity:1;visibility:visible}
 .botao{font-family:"Convite",serif;font-size:3.6cqw;line-height:1;color:#ffe9b0;padding:1.5cqw 3.5cqw;border:1px solid #e8c478;border-radius:99px;background:rgba(60,24,48,.82);box-shadow:0 0 2.5cqw rgba(255,200,110,.45);cursor:pointer}
 #paginaPresentes .botao{position:absolute;left:calc(var(--corteX,0px) + 2.5cqw);top:calc(var(--corteY,0px) + 2.5cqw)}
-#paginaLocal{display:flex;align-items:center;justify-content:center;background:rgba(35,10,25,.65)}
+#paginaLocal,#paginaConfirmar{display:flex;align-items:center;justify-content:center;background:rgba(35,10,25,.65)}
 .cartao{width:78%;display:flex;flex-direction:column;align-items:center;gap:4cqw;padding:7cqw 5cqw;text-align:center;font-family:"Convite",serif;color:#6a2238;background:#f8e3c4;border:2px solid #d9a94e;border-radius:6cqw;box-shadow:inset 0 0 0 1.2cqw #f8e3c4,inset 0 0 0 1.6cqw #d9a94e,0 2cqw 8cqw rgba(0,0,0,.45)}
 .cartao small{font-size:4cqw;letter-spacing:.12em}
 .cartao strong{font-size:6.4cqw;line-height:1.35}
+.cartao p{font-size:4.8cqw;line-height:1.55}
+a.botao{text-decoration:none}
+#paginaConfirmar .botao{min-width:62%;font-size:4.4cqw;padding:2.4cqw 3.5cqw}
+#paginaConfirmar .voltar{background:transparent;color:#6a2238;border-color:#b8863a;box-shadow:none}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="bg"></div>
   <div id="stage">
-    <video id="video" src="video.mp4" muted playsinline webkit-playsinline preload="auto" poster="capa.jpg"></video>
+    <video id="video" src="video.mp4?v=2" muted playsinline webkit-playsinline preload="auto" poster="capa.jpg"></video>
     <img id="final" class="full" src="final.jpg" alt="Maria Clara. Finalmente o grande dia chegou e você é meu convidado especial, para celebrar este momento com muita alegria. 20 de fevereiro às 19 horas.">
     <a class="hot" id="confirmar" aria-label="Confirmar presença" style="left:14.5%;top:67%;width:23.5%;height:10%"></a>
     <a class="hot" id="local" aria-label="Ver localização" style="left:38.4%;top:71%;width:23%;height:12%"></a>
     <a class="hot" id="presentes" aria-label="Dicas de presente" style="left:61.8%;top:66.3%;width:21%;height:11%"></a>
-    <div id="aviso" role="status">Você será redirecionado para o WhatsApp</div>
     <button id="cover" type="button" aria-label="Clique para abrir">
       <img class="full" src="capa.jpg" alt="">
       <span id="cta">Clique para abrir</span>
@@ -52,6 +53,9 @@ html,body{height:100%;overflow:hidden;background:#c77b5e}
     <div class="tela" id="paginaPresentes" role="dialog" aria-label="Dicas de presentes">
       <img class="full" src="presentes.jpg?v=2" alt="Sugestões de presente: perfumes, cosméticos, Vivara, maquiagens e bolsas.">
       <button type="button" class="botao voltar">Voltar</button>
+    </div>
+    <div class="tela" id="paginaConfirmar" role="dialog" aria-label="Confirmar presença">
+      <div class="cartao"><p>Clique em Enviar para ser redirecionado ao WhatsApp e confirmar sua presença</p><a class="botao" id="enviar">Enviar</a><button type="button" class="botao voltar">Voltar</button></div>
     </div>
     <div class="tela" id="paginaLocal" role="dialog" aria-label="Local da festa">
       <div class="cartao"><small>LOCAL</small><strong>Buffet Jardim Imperial</strong><button type="button" class="botao voltar">Voltar</button></div>
@@ -108,23 +112,15 @@ cover.addEventListener("click", () => {
 video.addEventListener("ended", finalizar);
 video.addEventListener("error", () => { if (aberto) finalizar(); });
 
-const confirmar = $("confirmar");
-confirmar.href = WHATSAPP;
-const aviso = $("aviso"); let espera = 0;
-confirmar.addEventListener("click", e => {
-  e.preventDefault();
-  if (espera) return;
-  aviso.classList.add("on");
-  espera = setTimeout(() => {
-    try { sessionStorage.setItem("naPaginaFinal","1"); } catch {}
-    location.href = WHATSAPP;
-  }, 2000);
+/* Confirmar presença: o convidado escolhe Enviar (abre o WhatsApp) ou Voltar */
+const enviar = $("enviar");
+enviar.href = WHATSAPP;
+enviar.addEventListener("click", () => {
+  try { sessionStorage.setItem("naPaginaFinal","1"); } catch {}
+  setTimeout(() => $("paginaConfirmar").classList.remove("on"), 600);
 });
-function limparAviso(){ clearTimeout(espera); espera = 0; aviso.classList.remove("on"); }
-window.addEventListener("pagehide", limparAviso);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) limparAviso(); });
 
-for (const [botao, tela] of [["presentes","paginaPresentes"],["local","paginaLocal"]]) {
+for (const [botao, tela] of [["confirmar","paginaConfirmar"],["presentes","paginaPresentes"],["local","paginaLocal"]]) {
   $(botao).href = "#";
   $(botao).addEventListener("click", e => { e.preventDefault(); $(tela).classList.add("on"); if (tela === "paginaPresentes") pintar(CORES.presentes); });
 }
